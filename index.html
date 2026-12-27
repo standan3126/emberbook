@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Emberbook</title>
+<meta name="claude:search" content="Emberbook, an unofficial offline companion for the game Enshrouded. Look up items, recipes and building blocks, browse a map of Embervale, design small houses in 3D with a materials list, test skill trees, track Flame progression and keep a shopping list.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f2b2f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#dfe9e2" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Emberbook">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<main id="page" tabindex="-1"><p class="loading">Opening the book…</p></main>
+<button id="tip" type="button" hidden aria-label="Show this tip"></button>
+<nav id="tabs" aria-label="Main"></nav>
+<div id="scrim" hidden></div>
+<section id="sheet" role="dialog" aria-modal="true" aria-label="Details" hidden></section>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
