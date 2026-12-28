@@ -1,6 +1,6 @@
 import { D, id, nm, expand, makes } from "./data.js";
 import { S, save, uid } from "./store.js";
-import { $, $$, esc, num, open, shut, close, toast, copy } from "./ui.js";
+import { $, $$, esc, num, open, shut, close, toast, copy, mini } from "./ui.js";
 import { generate, bill, DEFAULT, PARTS, K, XYZ } from "./house.js";
 import { surface, swatch } from "./tex.js";
 import { wire, addPlan } from "./item.js";
@@ -58,7 +58,7 @@ export default function (page) {
     const b = bill(v, h.m, per, spare ? .1 : 0), all = expand(b.map(x => [x.k, x.batches * per(x.k)]));
     $("#cnt").textContent = `${num(v.size)} blocks`; $("#hn").textContent = h.n;
     $("#bill").innerHTML = `<ul class="l">${b.map(x => `<li><button type="button" data-item="${x.k}"><span><b>${esc(nm(x.k))}</b><small>craft ${x.batches}× at the Workbench</small></span><span class="end">${num(x.need)}</span></button></li>`).join("")}</ul>
-    <h3 style="margin-top:14px">Go and gather</h3><ul class="l">${all.raw.map(([k, n]) => `<li><button type="button" data-item="${esc(k)}"><b>${esc(nm(k))}</b><span class="end">${num(n)}</span></button></li>`).join("")}</ul>
+    <h3 style="margin-top:14px">Go and gather</h3><ul class="l">${all.raw.map(([k, n]) => `<li><button type="button" data-item="${esc(k)}">${mini(nm(k))}<b>${esc(nm(k))}</b><span class="end">${num(n)}</span></button></li>`).join("")}</ul>
     <label class="tick"><input type="checkbox" id="sp" ${spare ? "checked" : ""}><span>Include 10% spare for mistakes</span></label>
     <p class="dim small">Counted at half a metre per block, which is how the game prices its shapes. Sloped roof pieces in the game may use a few blocks more or less.</p>
     <div class="row"><button class="btn grow" id="tp" type="button">Add blocks to plan</button><button class="btn q" id="cl" type="button">Copy list</button></div>`;

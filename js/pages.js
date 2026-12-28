@@ -1,7 +1,7 @@
 // Home, plan, journey, people, comfort and notes.
 import { D, nm, id, expand, main, refresh } from "./data.js";
 import { S, save, uid, backup, restore } from "./store.js";
-import { $, $$, esc, num, ic, open, shut, toast, copy } from "./ui.js";
+import { $, $$, esc, num, ic, open, shut, toast, copy, mini } from "./ui.js";
 import { wire, addPlan, line, edit } from "./item.js";
 import { search, setGroup } from "./look.js";
 import * as tips from "./tips.js";
@@ -20,10 +20,10 @@ export function home(p) {
 const ago = t => { const m = (Date.now() - t) / 6e4; return m < 60 ? "just now" : m < 1440 ? `${Math.floor(m / 60)} h ago` : m < 2880 ? "yesterday" : `${Math.floor(m / 1440)} days ago`; };
 export function plan(p) {
   const e = expand(S.plan.map(x => [x.k, x.q])), hk = k => "have:" + k;
-  wrap(p, `<h1>Your plan</h1>${S.plan.length ? `<ul class="l">${S.plan.map(x => `<li class="row" style="flex-wrap:nowrap"><button type="button" data-item="${x.k}"><b>${esc(nm(x.k))}</b></button><input type="number" inputmode="numeric" min="0" value="${x.q}" data-q="${x.id}" style="width:84px;flex:none" aria-label="Amount of ${esc(nm(x.k))}"></li>`).join("")}</ul>` : `<p>Nothing here yet. Add anything from Look up, a Flame upgrade or a house, and this page works out everything you have to gather.</p>`}
+  wrap(p, `<h1>Your plan</h1>${S.plan.length ? `<ul class="l">${S.plan.map(x => `<li class="row" style="flex-wrap:nowrap"><button type="button" data-item="${x.k}">${mini(nm(x.k))}<b>${esc(nm(x.k))}</b></button><input type="number" inputmode="numeric" min="0" value="${x.q}" data-q="${x.id}" style="width:84px;flex:none" aria-label="Amount of ${esc(nm(x.k))}"></li>`).join("")}</ul>` : `<p>Nothing here yet. Add anything from Look up, a Flame upgrade or a house, and this page works out everything you have to gather.</p>`}
   <div class="row" style="margin:10px 0"><button class="btn grow" id="pa" type="button">Add something</button>${S.plan.length ? `<button class="btn q" id="pc" type="button">Copy list</button><button class="btn q" id="px" type="button">Clear</button>` : ""}</div>
-  ${e.raw.length ? `<h2>Gather</h2>${e.raw.map(([k, n]) => `<div class="tick"><input type="checkbox" data-h="${esc(k)}" id="h${esc(k)}" ${S.have[k] >= n ? "checked" : ""}><label class="tx" for="h${esc(k)}">${num(n)} ${esc(nm(k))}</label><button class="lk" type="button" data-item="${esc(k)}">Where?</button></div>`).join("")}` : ""}
-  ${e.craft.length ? `<h2>Then craft, in this order</h2><ul class="l">${e.craft.map(([k, c]) => `<li><button type="button" data-item="${k}"><span><b>${num(c.n * c.r.q)} ${esc(nm(k))}</b><small>${esc(D.stations[c.r.w].n)}${c.r.q > 1 || c.n > 1 ? `, craft ${num(c.n)}×` : ""}</small></span></button></li>`).join("")}</ul>` : ""}`);
+  ${e.raw.length ? `<h2>Gather</h2>${e.raw.map(([k, n]) => `<div class="tick"><input type="checkbox" data-h="${esc(k)}" id="h${esc(k)}" ${S.have[k] >= n ? "checked" : ""}>${mini(nm(k))}<label class="tx" for="h${esc(k)}">${num(n)} ${esc(nm(k))}</label><button class="lk" type="button" data-item="${esc(k)}">Where?</button></div>`).join("")}` : ""}
+  ${e.craft.length ? `<h2>Then craft, in this order</h2><ul class="l">${e.craft.map(([k, c]) => `<li><button type="button" data-item="${k}">${mini(nm(k))}<span><b>${num(c.n * c.r.q)} ${esc(nm(k))}</b><small>${esc(D.stations[c.r.w].n)}${c.r.q > 1 || c.n > 1 ? `, craft ${num(c.n)}×` : ""}</small></span></button></li>`).join("")}</ul>` : ""}`);
   $$("[data-q]", p).forEach(i => i.onchange = () => { const x = S.plan.find(q => q.id === i.dataset.q); x.q = Math.max(0, +i.value || 0); if (!x.q) S.plan = S.plan.filter(q => q !== x); save(); plan(p); });
   $$("[data-h]", p).forEach(c => c.onchange = () => { const n = e.raw.find(([k]) => k === c.dataset.h)[1]; c.checked ? S.have[c.dataset.h] = n : delete S.have[c.dataset.h]; save(); });
   $("#pc")?.addEventListener("click", () => copy(`Plan\n${S.plan.map(x => `${x.q} ${nm(x.k)}`).join("\n")}\n\nGather\n${e.raw.map(([k, n]) => `[${S.have[k] >= n ? "x" : " "}] ${n} ${nm(k)}`).join("\n")}`));
@@ -37,7 +37,7 @@ export function journey(p) {
   const regs = D.map.regions.filter(r => r.lv).sort((a, b) => a.lv[0] - b.lv[0]);
   const body = {
     Next: () => `<label class="f"><span>Your Flame level <b>${S.flame}</b></span><input id="fl" type="range" min="1" max="11" value="${S.flame}"></label><label class="f"><span>Your character level <b>${S.level}</b></span><input id="cl" type="range" min="1" max="50" value="${S.level}"></label>
-      ${f ? `<h2>To reach Flame level ${f.l}</h2>${f.s ? tk(`f${f.l}:sv`, `${f.s} survivors living at your bases`, `<button class="lk" type="button" data-go="people">Who?</button>`) : ""}${f.m.map(([k, q]) => tk(`f${f.l}:${k}`, `${q} ${esc(nm(k))}`, D.items[k] ? `<button class="lk" type="button" data-item="${k}">Where?</button>` : "")).join("")}
+      ${f ? `<h2>To reach Flame level ${f.l}</h2>${f.s ? tk(`f${f.l}:sv`, `${f.s} survivors living at your bases`, `<button class="lk" type="button" data-go="people">Who?</button>`) : ""}${f.m.map(([k, q]) => tk(`f${f.l}:${k}`, `${mini(nm(k))}${q} ${esc(nm(k))}`, D.items[k] ? `<button class="lk" type="button" data-item="${k}">Where?</button>` : "")).join("")}
       <div class="row" style="margin-top:12px"><button class="btn grow" id="fp" type="button">Add materials to plan</button><button class="btn q" id="fu" type="button">I did it</button></div><p>You will get ${f.min} minutes in the Shroud, ${f.al} altars and ${f.w} water ${f.w === 1 ? "source" : "sources"}.</p>` : `<h2>Your Flame is at its peak</h2><p>Level 11 is the highest there is.</p>`}
       <h2>Good for your level</h2><ul class="l">${regs.map(r => { const ok = S.level < r.lv[0] - 3 ? "Too dangerous for now" : S.level <= r.lv[1] + 2 ? "Right for you" : "Easy now"; return `<li class="li"><span><b>${esc(r.n)}</b><small>${ok}</small></span><span class="end">level ${r.lv[0]}${r.lv[1] > r.lv[0] ? `–${r.lv[1]}` : ""}</span></li>`; }).join("")}</ul>
       <h2>Hollow Halls</h2>${D.map.halls.map((h, i) => tk(`hall${i}`, `${esc(h.n)}, level ${h.lv}`, `<button class="lk" type="button" data-map="${h.x},${h.y}">Map</button>`)).join("")}

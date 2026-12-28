@@ -1,3 +1,4 @@
+import { picture } from "./pix.js";
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -14,7 +15,9 @@ const P = { // hand-drawn glyphs, 24 x 24, stroked
   pin: "M12 21c5-6 7-9 7-12a7 7 0 0 0-14 0c0 3 2 6 7 12zM12 11.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z", chest: "M3 10c0-3 2-5 5-5h8c3 0 5 2 5 5v9H3zM3 11h7M14 11h7M10 9h4v5h-4z"
 };
 export const ic = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${P[n]}"/></svg>`;
-export const glyph = (v, big) => `<span class="gl ${big ? "big" : ""} r${v.r || 0}">${ic("g" + v.g)}</span>`;
+const img = src => `<img src="${src}" alt="">`;
+export const glyph = (v, big) => { const p = picture(v.n); return `<span class="gl ${big ? "big" : ""} r${v.r || 0}">${p ? img(p) : ic("g" + v.g)}</span>`; };
+export const mini = n => { const p = picture(n); return p ? `<span class="mi">${img(p)}</span>` : ""; }; // small picture to sit beside a name
 const sheet = $("#sheet"), scrim = $("#scrim"); let back = [], from = null;
 export function open(html, wire, keep) {
   if (sheet.hidden) { from = document.activeElement; back = []; }
