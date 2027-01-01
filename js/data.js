@@ -4,8 +4,9 @@ export const D = {};
 const get = async f => { const r = await fetch(`data/${f}.json`); if (!r.ok) throw new Error(f); return r.json(); };
 export const byName = {}, makes = {}, uses = {};
 export async function load() {
-  const [items, craft, map, guide, tips, spots] = await Promise.all(["items", "craft", "map", "guide", "tips", "spots"].map(get));
-  Object.assign(D, { groups: items.groups, rar: items.rar, base: items.items, ...craft, map, ...guide, tips, spots });
+  const [items, craft, map, guide, tips, spots, finds] = await Promise.all(["items", "craft", "map", "guide", "tips", "spots", "finds"].map(get));
+  Object.assign(D, { groups: items.groups, rar: items.rar, base: items.items, ...craft, map, ...guide, tips, spots, ...finds });
+  D.mob = Object.fromEntries(D.mobs.map(m => [m.k, m]));
   D.recipes.forEach((r, i) => {
     r.id = i; (makes[r.o] ??= []).push(r);
     for (const [k] of r.i) for (const x of k[0] === "@" ? D.cats[k.slice(1)].i : [k]) if (!(uses[x] ??= []).includes(r)) uses[x].push(r);
@@ -22,7 +23,7 @@ export function refresh() {
   const bare = v => v.n.replace(/["“”]/g, "");
   D.list = Object.entries(D.items).filter(([, v]) => !v.hid).sort((a, b) => bare(a[1]).localeCompare(bare(b[1])));
 }
-export const nm = k => k[0] === "@" ? D.cats[k.slice(1)]?.n ?? "Any" : D.items[k]?.n ?? k;
+export const nm = k => k[1] === "." ? { m: () => D.mob[k.slice(2)]?.n, d: () => `${nm(k.slice(2))}: creatures that drop it`, c: () => `${nm(k.slice(2))}: chests that can hold it`, f: () => nm(k.slice(2)) }[k[0]]() : k[0] === "@" ? D.cats[k.slice(1)]?.n ?? "Any" : D.items[k]?.n ?? k;
 export const id = n => byName[n.toLowerCase()];
 const AVOID = new Set(["Overcooking on a fire", "Lunar New Year Trader", "Upgrade in place"]);
 const cells = k => (D.map.gather[k]?.length ?? 0) / 4;
@@ -54,7 +55,26 @@ export function nearest(x, y) {
   return b && { n: b[3], m: Math.round(Math.sqrt(d) * 8 / 10) * 10 };
 }
 // Exact spots of a resource: { x, y, n: amount, o: in the open, d: metres below the ground above it }, easiest first
-export const spots = k => { const a = D.spots[k] ?? [], o = []; for (let i = 0; i < a.length; i += 5) o.push({ x: a[i] / 10, y: a[i + 1] / 10, n: a[i + 2], o: a[i + 3], d: a[i + 4] }); return o; };
+// "m.bat" is a creature, "d.", "c." and "f." before an item mean: creatures that drop it, chests that can hold it, fixed places.
+export const spots = k => {
+  if (k[1] !== ".") return five(D.spots[k]); const i = k.slice(2);
+  if (k[0] === "m") return five(D.mob[i]?.s).map(s => ({ ...s, m: D.mob[i] }));
+  if (k[0] === "d") return drops(i).flatMap(m => spots("m." + m.k));
+  if (k[0] === "f") return fixed(i).map(p => ({ x: p[0], y: p[1], n: 1, o: 1, d: 0, p }));
+  const o = []; let j = 0; for (const step of D.lists[D.holds[i]] ?? []) { j += step; const [x, y, t, lv, d] = D.chests.slice(j * 5, j * 5 + 5); o.push({ x: x / 10, y: y / 10, n: 1, o: 1, d, t: ["Wood", "Silver", "Gold"][t] + " chest", lv }); }
+  return o.sort((a, b) => a.d - b.d);
+};
+export const drops = k => (D.drops[k] ?? []).map(i => D.mobs[i]);
+export const fixed = k => D.map.pts.filter(p => p[5]?.includes(k));
+export const quests = k => D.quests.filter(q => q.rw?.some(r => id(r) === k));
+// Every way to get an item, best first: { t: short name, go: what the map should show, n: how many places }
+export function ways(k) {
+  const o = [], add = (t, go, n) => o.push({ t, go, n }), g = D.map.gather[k]?.length ?? 0, e = (D.spots[k]?.length ?? 0) / 5, f = fixed(k).length, d = drops(k).reduce((n, m) => n + m.s.length / 5, 0);
+  if (e || g) add("Found in the world", "res:" + k, e || g / 4); if (f) add("Fixed place", "res:f." + k, f); if (D.drops[k]) add("Dropped", d ? "res:d." + k : null, d);
+  if (D.holds[k] != null) add("In chests", "res:c." + k, D.lists[D.holds[k]].length); else if (D.items[k]?.lc) add("In chests"); if (D.fish.includes(k)) add("Fishing", "type:Fishing spot", D.map.pts.filter(p => D.map.types[p[2]][0] === "Fishing spot").length);
+  if (makes[k]) add("Crafted"); if (quests(k).length) add("Quest reward"); return o;
+}
+const five = (a = []) => { const o = []; for (let i = 0; i < a.length; i += 5) o.push({ x: a[i] / 10, y: a[i + 1] / 10, n: a[i + 2], o: a[i + 3], d: a[i + 4] }); return o; };
 export const easy = s => s.o && s.d <= 15;
 export const depth = s => s.o ? s.d <= 3 ? "Above ground" : s.d <= 15 ? "Just below ground level, look for an overhang or hole" : `In a cave or tunnel, ${s.d} m down` : s.d <= 3 ? "Just under the surface, dig for it" : `Buried ${s.d} m down, dig or find a tunnel`;
 const WAY = ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"];

@@ -21,8 +21,8 @@ Your saved plans, houses and builds stay on the phone and are not touched by upd
 | Add, fix or remove a tip | `data/tips.json` (one line each: topic, then text) |
 | Fix a chest size, a survivor or a Flame cost | `tools/build_data.py`, near the top (`SLOTS`), `P` and `F`, then rebuild. For a one-off, the matching line in `data/` |
 | Add a house idea | `IDEAS` in `js/build.js` |
-| Change a material's picture | its line in `RULES` in `js/pix.js`: words in the name, a shape, colors |
-| Change colors | the first lines of `css/app.css` |
+| Change a material's stand-in picture | its line in `RULES` in `js/pix.js`: words in the name, a shape, colors |
+| Change colors | the first lines of `css/app.css` (day, then night). Region colors and scenery: `LAND` in `js/world.js` |
 | Change how houses are made | `js/house.js` |
 
 Or write it in the app under **Change the app**, tap **Copy everything for Claude**, and paste it to Claude.
@@ -37,22 +37,22 @@ Run `node tools/test.mjs` to check your change. The deploy job runs it too and w
 
 | Folder | What it does |
 |---|---|
-| `data/` | All the game data. **Made by a tool**, except `tips.json`. `spots.json` has exact resource spots, `height.bin` the height of the land |
-| `js/` | One file per page, plus `data.js` (lookups and the materials math), `house.js` (house generator), `scene.js` (3D view), `relief.js` (height lines), `pix.js` (pixel art), `labels.js` (skill names), `store.js` (what you save) |
+| `data/` | All the game data. **Made by a tool**, except `tips.json`. `spots.json` has exact resource spots, `height.bin` the height of the land, `finds.json` who drops what, where creatures live and what chests can hold, `icons.json` where each picture sits in `img/icons.bin` |
+| `js/` | One file per page, plus `data.js` (lookups and the materials math), `world.js` (painted scenery and Wick the flame), `extras.js` (creatures, meals, timers, progress), `bases.js` (bases, catch-up page, who makes what), `house.js` (house generator), `scene.js` (3D view), `relief.js` (height lines), `icons.js` (pictures from the game), `pix.js` (drawn stand-ins), `labels.js` (skill names), `store.js` (what you save) |
 | `sw.js` | Saves the app on the phone for offline use |
-| `tools/` | `build_data.py` makes `data/` and the region-colored map, `build_map.py` makes the game-style map, height lines and exact spots, `files.mjs` lists files to save offline, `test.mjs` checks everything |
+| `tools/` | `build_data.py` makes `data/` and the region-colored map, `build_map.py` makes the game-style map, height lines and exact spots, `build_finds.py` makes drops, creatures, chests and pictures, `files.mjs` lists files to save offline, `test.mjs` checks everything |
 
 ## Where the data comes from
 
 Facts and numbers were read from the game's own files by other fan projects:
 
 - [Enshroud Buddy](https://github.com/Raka-Saka/enshroud-buddy): items, recipes, skills, quests, places, plants (November 2026 export)
-- [Enshrouded Interactive Map](https://github.com/nicolasferreiraxn/Enshrouded-Interactive-Map): ore veins, exact resource spots, land heights
+- [Enshrouded Interactive Map](https://github.com/nicolasferreiraxn/Enshrouded-Interactive-Map): ore veins, exact resource spots, land heights, creature drops and spawn places, chest contents, item and creature pictures
 - [MetaBot](https://metabot.gg/en/enshrouded/flame-altar): Flame level costs. Other guides disagree about levels 6 to 9, so check those in game
 - [allthings.how](https://allthings.how/enshrouded-update-1-0-all-survivor-locations/): survivor locations
 
 Patch 2 (1 December 2026) changes were added by hand: food ingredients stack to 100, Basalt counts as stone.
-The map pictures, block textures, material pictures and icons are drawn by this project. No game art is included.
+The item and creature pictures in `img/icons.bin` are the game's own art, © Keen Games GmbH, taken from the Enshrouded Interactive Map project. Keen Games' [Fan Project Guidelines](https://seafile.keengames.com/f/fb6dd5e1ca764daf9a99/) (November 2026) tolerate this in free, clearly labelled fan projects, and can withdraw it at any time. So keep the app free and keep the "unofficial" notice. The map pictures, block textures, app icon and stand-in pictures are drawn by this project.
 
 To rebuild after a big patch, put a newer `game.json`, `height.png`, `shroud_levels.png`, `ore/` and `blockcolors.json`
 in one folder and run `python3 -I tools/build_data.py THAT_FOLDER`. Then run

@@ -1,7 +1,8 @@
 // The ribbon above the tabs: hidden mechanics, facts worked out from the data, and nudges about your own plan.
 import { D, nm, expand, uses } from "./data.js";
 import { S, save } from "./store.js";
-import { $, esc, ic, open, shut, toast, num } from "./ui.js";
+import { wick } from "./world.js";
+import { $, esc, open, shut, toast, num } from "./ui.js";
 let now = null, timer, bag = [], turn = 0;
 const pick = a => a[Math.floor(Math.random() * a.length)];
 function fact() { // made fresh from the game data
@@ -21,10 +22,10 @@ function nudge() {
 export function next() {
   turn++; let t = turn % 5 === 0 ? nudge() : null; if (!t && turn % 3 === 0) t = { k: "Fact", t: fact() };
   if (!t) { if (!bag.length) bag = [...D.tips.map(([k, t]) => ({ k, t })), ...S.tipOwn.map(t => ({ k: "Your tip", t }))].filter(x => !S.tipHid.includes(x.t)).sort(() => Math.random() - .5); t = bag.pop() ?? { k: "Fact", t: fact() }; }
-  now = t; const b = $("#tip"); b.innerHTML = `${ic("spark")}<span>${esc(t.t)}</span>`; b.classList.remove("new"); void b.offsetWidth; b.classList.add("new");
+  now = t; const b = $("#tip"); b.innerHTML = `${wick}<span>${esc(t.t)}</span>`; b.classList.remove("new"); void b.offsetWidth; b.classList.add("new");
 }
 export function start() {
   clearInterval(timer); const b = $("#tip"), on = S.tipEvery > 0; b.hidden = !on; document.body.classList.toggle("notip", !on); if (!on) return;
   next(); timer = setInterval(() => { if (!document.hidden && $("#sheet").hidden) next(); }, S.tipEvery * 1000);
-  b.onclick = () => { const t = now, kept = S.tipKept.includes(t.t); open(`<h2>${esc(t.k)}</h2><p style="font-size:20px">${esc(t.t)}</p><div class="row" style="margin-top:16px"><button class="btn grow" id="tn" type="button">Another one</button>${kept ? "" : `<button class="btn q" id="tk" type="button">Keep it</button>`}<button class="btn q" id="th" type="button">Don't show again</button></div>`, r => { $("#tn", r).onclick = () => { shut(); next(); b.onclick(); }; $("#tk", r)?.addEventListener("click", () => { S.tipKept.push(t.t); save(); shut(); toast("Kept. Find it under Change the app."); }); $("#th", r).onclick = () => { S.tipHid.push(t.t); save(); shut(); next(); }; }); };
+  b.onclick = () => { const t = now, kept = S.tipKept.includes(t.t); open(`<div class="says">${wick}</div><h2>${esc(t.k)}</h2><p style="font-size:20px">${esc(t.t)}</p><div class="row" style="margin-top:16px"><button class="btn grow" id="tn" type="button">Another one</button>${kept ? "" : `<button class="btn q" id="tk" type="button">Keep it</button>`}<button class="btn q" id="th" type="button">Don't show again</button></div>`, r => { $("#tn", r).onclick = () => { shut(); next(); b.onclick(); }; $("#tk", r)?.addEventListener("click", () => { S.tipKept.push(t.t); save(); shut(); toast("Kept. Find it under Change the app."); }); $("#th", r).onclick = () => { S.tipHid.push(t.t); save(); shut(); next(); }; }); };
 }

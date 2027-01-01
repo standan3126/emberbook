@@ -24,5 +24,19 @@ for (const v of Object.values(items)) { const a = art(v.n); if (!a) { assert.ok(
 const spots = J("spots"); let sn = 0; for (const [k, a] of Object.entries(spots)) { has(k); assert.equal(a.length % 5, 0); for (let i = 0; i < a.length; i += 5) { assert.ok(a[i] >= 0 && a[i] < 12800 && a[i + 1] >= 0 && a[i + 1] < 12800 && a[i + 2] > 0 && a[i + 4] >= 0); sn++; } }
 const { unpack } = await import("../js/relief.js"), { gunzipSync } = await import("node:zlib"), land = unpack(gunzipSync(readFileSync("data/height.bin")));
 assert.equal(land.length, 1280 * 1280); assert.ok(land.reduce((a, b) => Math.max(a, b), 0) < 5000);
+// drops, creatures, chests and the real pictures all point at things that exist
+const finds = J("finds"), icons = J("icons"), bin = readFileSync("img/icons.bin"), bare = Object.keys(items).filter(k => !icons[k]);
+for (const [k, l] of Object.entries(finds.drops)) { has(k); assert.ok(l.length && new Set(l).size === l.length && l.every(i => finds.mobs[i])); }
+for (const m of finds.mobs) { assert.ok(icons["m." + m.k], `no picture for ${m.n}`); assert.equal(m.s.length % 5, 0); assert.ok(m.s.length || m.in); for (let i = 0; i < m.s.length; i += 5) assert.ok(m.s[i] >= 0 && m.s[i] < 12800 && m.s[i + 1] >= 0 && m.s[i + 1] < 12800 && m.s[i + 2] > 0); }
+for (const [k, i] of Object.entries(finds.holds)) { has(k); assert.ok(finds.lists[i].length); } for (const l of finds.lists) assert.ok(l.reduce((a, b) => a + b, 0) < finds.chests.length / 5 && l.slice(1).every(s => s > 0));
+finds.fish.forEach(has); assert.ok(bare.length <= 1, `items without a picture: ${bare.map(k => items[k].n)}`);
+for (const [o, n] of Object.values(icons)) assert.ok(o + n <= bin.length && bin.toString("latin1", o, o + 4) === "RIFF" && bin.toString("latin1", o + 8, o + 12) === "WEBP");
+// every region has scenery, and every picture named in the code exists
+const { LAND, scene } = await import("../js/world.js"), called = new Set(Object.values(items).map(v => v.n)), src = f => readFileSync(`js/${f}.js`, "utf8");
+for (const r of map.regions) { assert.ok(LAND[r.n], `no scenery for ${r.n}`); assert.ok(!/NaN|undefined/.test(scene(r.n))); }
+for (const n of [...src("look").matchAll(/\["([^"]+)", "#\w{6}"\]/g), ...src("main").match(/FACE = \{(.*?)\}/)[1].matchAll(/: "([^"]+)"/g)].map(m => m[1])) assert.ok(called.has(n), `no item called ${n}`);
+// bases, altar costs and workshops point at real things
+const raise = [...src("bases").match(/RAISE = (\[\[.*?\]\]);/)[1].matchAll(/"([^"]+)"/g)].map(m => m[1]); assert.equal(guide.zones.length, raise.length + 1); for (const n of raise) assert.ok(called.has(n), n);
+for (const s of craft.stations) if (s.p) assert.ok(guide.people.some(x => x.n === s.p), `nobody called ${s.p}`);
 const names = guide.skills.map(s => s.n), { labels } = await import("../js/labels.js"); assert.deepEqual(labels(guide.skills).map(q => q.l.join(" ")).sort(), [...names].sort());
-console.log(`ok: ${pics} pictures, ${sn} exact spots, ${Object.keys(items).length} items, ${craft.recipes.length} recipes, ${map.pts.length} places, ${n} houses`);
+console.log(`ok: ${pics} pictures, ${sn} exact spots, ${Object.keys(items).length} items, ${craft.recipes.length} recipes, ${map.pts.length} places, ${n} houses, ${Object.keys(icons).length} game pictures, ${finds.mobs.length} creatures, ${Object.keys(finds.drops).length} dropped items`);

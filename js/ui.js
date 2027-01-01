@@ -1,4 +1,6 @@
-import { picture } from "./pix.js";
+import { picture as drawn } from "./pix.js";
+import { icon } from "./icons.js";
+import { id } from "./data.js";
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -16,8 +18,9 @@ const P = { // hand-drawn glyphs, 24 x 24, stroked
 };
 export const ic = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 const img = src => `<img src="${src}" alt="">`;
-export const glyph = (v, big) => { const p = picture(v.n); return `<span class="gl ${big ? "big" : ""} r${v.r || 0}">${p ? img(p) : ic("g" + v.g)}</span>`; };
-export const mini = n => { const p = picture(n); return p ? `<span class="mi">${img(p)}</span>` : ""; }; // small picture to sit beside a name
+export const picture = (n, k) => icon(k ?? id(n)) ?? drawn(n); // the picture from the game, or a drawn one until it has loaded
+export const glyph = (v, big, k) => { const p = picture(v.n, k); return `<span class="gl ${big ? "big" : ""} f${v.r || 0}">${p ? img(p) : ic("g" + v.g)}</span>`; };
+export const mini = (n, k) => { const p = picture(n, k); return p ? `<span class="mi">${img(p)}</span>` : ""; }; // small picture to sit beside a name
 const sheet = $("#sheet"), scrim = $("#scrim"); let back = [], from = null;
 export function open(html, wire, keep) {
   if (sheet.hidden) { from = document.activeElement; back = []; }

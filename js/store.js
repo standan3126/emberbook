@@ -1,7 +1,7 @@
 // Everything the person saves, kept in this phone's browser storage.
 const KEY = "emberbook.v1";
 const blank = () => ({ v: 1, flame: 1, level: 1, resume: "", resumeAt: 0, plan: [], have: {}, done: {}, pins: [], edits: {}, added: [], tipKept: [], tipHid: [], tipOwn: [],
-  tipEvery: 40, changes: [], houses: [], draft: null, builds: [], skills: {}, skillLevel: 10, skillFound: 0, comfort: {}, mapOff: null, mapStyle: "game", mapLines: true, here: null, dug: "" });
+  tipEvery: 40, changes: [], houses: [], draft: null, builds: [], skills: {}, skillLevel: 10, skillFound: 0, comfort: {}, mapOff: null, mapStyle: "game", mapLines: true, here: null, dug: "", fav: [], seen: [], meals: [], dessert: false, timers: [], grow: {}, bases: [], lives: {} });
 export let S = blank();
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { /* first visit, or storage blocked */ }
 let bad = false;
